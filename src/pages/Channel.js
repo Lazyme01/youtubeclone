@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUser, getUserVideos, subscribe, deleteVideo } from '../services/api';
@@ -10,32 +10,30 @@ const Channel = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
+
   const [channel, setChannel] = useState(null);
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const isOwner = currentUser && (currentUser._id || currentUser.id) === id;
 
-  useEffect(() => {
-    fetchChannel();
-    fetchVideos();
-  }, [id, currentUser]);
+  const isOwner =
+    currentUser && (currentUser._id || currentUser.id) === id;
 
-  const fetchChannel = async () => {
+
+  const fetchChannel = useCallback(async () => {
     try {
       const res = await getUser(id);
       setChannel(res.data);
+
       if (currentUser) {
-        // Check if current user is in the channel's subscribers list
         const userId = currentUser._id || currentUser.id;
         const subscribers = res.data.subscribers || [];
+
         setIsSubscribed(
-          subscribers.some(
-            sub => {
-              const subId = sub._id ? sub._id.toString() : sub.toString();
-              return subId === userId.toString();
-            }
-          )
+          subscribers.some(sub => {
+            const subId = sub._id ? sub._id.toString() : sub.toString();
+            return subId === userId.toString();
+          })
         );
       }
     } catch (error) {
@@ -43,27 +41,33 @@ const Channel = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, currentUser]);
 
-  const fetchVideos = async () => {
+
+  const fetchVideos = useCallback(async () => {
     try {
       const res = await getUserVideos(id);
       setVideos(res.data);
     } catch (error) {
       console.error('Error fetching videos:', error);
     }
-  };
+  }, [id]);
+
+
+  useEffect(() => {
+    fetchChannel();
+    fetchVideos();
+  }, [fetchChannel, fetchVideos]);
 
   const handleSubscribe = async () => {
     if (!currentUser) {
       navigate('/login');
       return;
     }
+
     try {
       const res = await subscribe(id);
-      // Update subscription state immediately from response for instant UI feedback
       setIsSubscribed(res.data.subscribed);
-      // Refetch channel to get updated subscriber count and ensure consistency
       await fetchChannel();
     } catch (error) {
       console.error('Error subscribing:', error);
@@ -72,9 +76,7 @@ const Channel = () => {
   };
 
   const handleDeleteVideo = async (videoId) => {
-    if (!window.confirm('Are you sure you want to delete this video? This action cannot be undone.')) {
-      return;
-    }
+    if (!window.confirm('Are you sure you want to delete this video?')) return;
 
     try {
       await deleteVideo(videoId);
@@ -107,12 +109,14 @@ const Channel = () => {
             <span>{channel.username?.[0]?.toUpperCase() || 'U'}</span>
           )}
         </div>
+
         <div className="channel-info">
           <h1>{channel.username}</h1>
           <p className="channel-subscribers">
             {channel.subscribers?.length || 0} subscribers
           </p>
         </div>
+
         <div className="channel-actions">
           {isOwner ? (
             <>
@@ -134,14 +138,10 @@ const Channel = () => {
         </div>
       </div>
 
-      <div className="channel-tabs">
-        <button className="tab active">Videos</button>
-      </div>
-
       <div className="channel-content">
         {videos.length > 0 ? (
           <div className="video-grid">
-            {videos.map((video) => (
+            {videos.map(video => (
               <div key={video._id} className="video-card-wrapper">
                 <VideoCard video={video} />
                 {isOwner && (
@@ -159,9 +159,8 @@ const Channel = () => {
         ) : (
           <div className="empty-state">
             <h2>No videos yet</h2>
-            <p>This channel hasn't uploaded any videos.</p>
             {isOwner && (
-              <Link to="/upload" className="btn btn-primary" style={{ marginTop: '16px' }}>
+              <Link to="/upload" className="btn btn-primary">
                 <FiPlus /> Upload Your First Video
               </Link>
             )}
@@ -173,4 +172,3 @@ const Channel = () => {
 };
 
 export default Channel;
-
