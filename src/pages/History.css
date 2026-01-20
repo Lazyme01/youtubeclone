@@ -1,0 +1,15 @@
+.history-page {
+  min-height: calc(100vh - 56px);
+  padding: 24px;
+}
+
+.page-header {
+  max-width: 1400px;
+  margin: 0 auto 24px;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  color: white;
+}
+

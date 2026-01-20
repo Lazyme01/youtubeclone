@@ -1,0 +1,136 @@
+.channel-settings-page {
+  min-height: calc(100vh - 56px);
+  padding: 24px;
+  background-color: #0f0f0f;
+}
+
+.settings-container {
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: #181818;
+  padding: 32px;
+  border-radius: 12px;
+}
+
+.settings-container h1 {
+  font-size: 24px;
+  color: white;
+  margin-bottom: 32px;
+}
+
+.settings-section {
+  margin-bottom: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #3d3d3d;
+}
+
+.settings-section:last-child {
+  border-bottom: none;
+}
+
+.settings-section h2 {
+  font-size: 20px;
+  color: white;
+  margin-bottom: 16px;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #aaaaaa;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.update-toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  background-color: #1f5130;
+  color: #d4f5dd;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  font-size: 14px;
+  z-index: 2000;
+}
+
+.avatar-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.avatar-preview-image {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #272727;
+}
+
+.avatar-file-input {
+  margin-top: 8px;
+  color: #aaaaaa;
+  font-size: 14px;
+}
+
+.danger-zone {
+  border: 1px solid #ff4444;
+  border-radius: 8px;
+  padding: 24px;
+  background-color: rgba(255, 68, 68, 0.05);
+}
+
+.danger-warning {
+  color: #ffaaaa;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.btn-danger {
+  background-color: #ff4444;
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: #cc0000;
+}
+
+.btn-danger:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+}
+
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delete-confirm p {
+  color: white;
+}
+
+.delete-actions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 20px;
+  }
+}
+

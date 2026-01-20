@@ -1,0 +1,154 @@
+.search-results-page {
+  min-height: calc(100vh - 56px);
+  padding: 24px;
+  background-color: #0f0f0f;
+}
+
+.search-header {
+  max-width: 1400px;
+  margin: 0 auto 24px;
+}
+
+.search-header h1 {
+  font-size: 24px;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.result-counts {
+  display: flex;
+  gap: 16px;
+  color: #aaaaaa;
+  font-size: 14px;
+}
+
+.empty-search,
+.no-results {
+  max-width: 1400px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 60px 20px;
+  color: #aaaaaa;
+}
+
+.empty-search h2,
+.no-results h2 {
+  color: white;
+  margin-bottom: 8px;
+}
+
+.search-tabs {
+  max-width: 1400px;
+  margin: 0 auto 24px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #3d3d3d;
+}
+
+.search-tabs .tab {
+  padding: 12px 24px;
+  background: none;
+  color: #aaaaaa;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 16px;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+
+.search-tabs .tab.active {
+  color: white;
+  border-bottom-color: white;
+}
+
+.search-tabs .tab:hover {
+  color: white;
+}
+
+.search-content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.results-section {
+  margin-bottom: 32px;
+}
+
+.results-section h2 {
+  font-size: 20px;
+  color: white;
+  margin-bottom: 16px;
+}
+
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.channel-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background-color: #181818;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.channel-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.channel-avatar-large {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #3ea6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.channel-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.channel-info h3 {
+  font-size: 18px;
+  color: white;
+  margin-bottom: 4px;
+}
+
+.channel-info p {
+  font-size: 14px;
+  color: #aaaaaa;
+}
+
+@media (max-width: 768px) {
+  .search-results-page {
+    padding: 16px;
+  }
+
+  .channels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .search-tabs .tab {
+    white-space: nowrap;
+  }
+}
+
