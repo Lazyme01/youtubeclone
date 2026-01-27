@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { searchAll } from '../services/api';
 import VideoCard from '../components/VideoCard';
@@ -7,20 +7,15 @@ import './SearchResults.css';
 const SearchResults = () => {
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
+
   const [results, setResults] = useState({ videos: [], channels: [] });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
 
-  useEffect(() => {
-    if (query) {
-      fetchSearchResults();
-    } else {
-      setResults({ videos: [], channels: [] });
-      setLoading(false);
-    }
-  }, [query]);
+  /* ---------------- FETCH SEARCH RESULTS ---------------- */
+  const fetchSearchResults = useCallback(async () => {
+    if (!query) return;
 
-  const fetchSearchResults = async () => {
     setLoading(true);
     try {
       const res = await searchAll(query);
@@ -30,8 +25,19 @@ const SearchResults = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [query]);
 
+  /* ---------------- EFFECT ---------------- */
+  useEffect(() => {
+    if (query) {
+      fetchSearchResults();
+    } else {
+      setResults({ videos: [], channels: [] });
+      setLoading(false);
+    }
+  }, [query, fetchSearchResults]);
+
+  /* ---------------- UI STATES ---------------- */
   if (loading) {
     return (
       <div className="loading-container">
@@ -55,6 +61,7 @@ const SearchResults = () => {
   const { videos, channels } = results;
   const hasResults = videos.length > 0 || channels.length > 0;
 
+  /* ---------------- JSX ---------------- */
   return (
     <div className="search-results-page">
       <div className="search-header">
@@ -98,7 +105,7 @@ const SearchResults = () => {
               <div className="results-section">
                 {activeTab === 'all' && <h2>Videos</h2>}
                 <div className="video-grid">
-                  {videos.map((video) => (
+                  {videos.map(video => (
                     <VideoCard key={video._id} video={video} />
                   ))}
                 </div>
@@ -109,7 +116,7 @@ const SearchResults = () => {
               <div className="results-section">
                 {activeTab === 'all' && <h2>Channels</h2>}
                 <div className="channels-grid">
-                  {channels.map((channel) => (
+                  {channels.map(channel => (
                     <Link
                       key={channel._id}
                       to={`/channel/${channel._id}`}
@@ -139,4 +146,3 @@ const SearchResults = () => {
 };
 
 export default SearchResults;
-

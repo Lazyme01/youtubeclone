@@ -10,13 +10,13 @@ const app = express();
 // Middleware
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "https://your-frontend.vercel.app"
-    ],
-    credentials: true
+    origin: true, // allow ALL origins automatically
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   })
 );
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

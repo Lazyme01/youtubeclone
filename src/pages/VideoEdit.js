@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getVideo, updateVideo } from '../services/api';
@@ -8,32 +8,28 @@ const VideoEdit = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     tags: '',
     category: 'General'
   });
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
-    fetchVideo();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, user]);
+  const userId = user?._id || user?.id;
 
-  const fetchVideo = async () => {
+  /* ---------------- FETCH VIDEO ---------------- */
+  const fetchVideo = useCallback(async () => {
     try {
       const res = await getVideo(id);
       const video = res.data;
 
       // Only owner can edit
-      if (!user || (user._id || user.id) !== video.owner._id) {
+      if (!user || userId !== video.owner._id) {
         navigate(`/video/${id}`);
         return;
       }
@@ -50,10 +46,20 @@ const VideoEdit = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, user, userId, navigate]);
 
+  /* ---------------- EFFECT ---------------- */
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    fetchVideo();
+  }, [user, fetchVideo, navigate]);
+
+  /* ---------------- HANDLERS ---------------- */
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
@@ -71,7 +77,7 @@ const VideoEdit = () => {
       const tagsArray = formData.tags
         .split(',')
         .map(t => t.trim())
-        .filter(t => t.length > 0);
+        .filter(Boolean);
 
       await updateVideo(id, {
         title: formData.title.trim(),
@@ -89,6 +95,7 @@ const VideoEdit = () => {
     }
   };
 
+  /* ---------------- UI STATES ---------------- */
   if (loading) {
     return (
       <div className="loading-container">
@@ -97,6 +104,7 @@ const VideoEdit = () => {
     );
   }
 
+  /* ---------------- JSX ---------------- */
   return (
     <div className="upload-video-page">
       <div className="upload-container">
@@ -112,8 +120,6 @@ const VideoEdit = () => {
               value={formData.title}
               onChange={handleChange}
               required
-              className="input"
-              placeholder="Enter video title"
               maxLength={100}
             />
           </div>
@@ -124,9 +130,7 @@ const VideoEdit = () => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              className="input textarea"
               rows="5"
-              placeholder="Update video description"
             />
           </div>
 
@@ -137,7 +141,6 @@ const VideoEdit = () => {
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="input"
               >
                 <option value="General">General</option>
                 <option value="Music">Music</option>
@@ -158,10 +161,8 @@ const VideoEdit = () => {
                 name="tags"
                 value={formData.tags}
                 onChange={handleChange}
-                className="input"
                 placeholder="tag1, tag2, tag3"
               />
-              <small className="form-hint">Separate tags with commas</small>
             </div>
           </div>
 
@@ -189,5 +190,3 @@ const VideoEdit = () => {
 };
 
 export default VideoEdit;
-
-

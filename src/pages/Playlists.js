@@ -1,27 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getPlaylists, createPlaylist, deletePlaylist } from '../services/api';
+import {
+  getPlaylists,
+  createPlaylist,
+  deletePlaylist
+} from '../services/api';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 import './Playlists.css';
 
 const Playlists = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [playlists, setPlaylists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
 
-  useEffect(() => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
-    fetchPlaylists();
-  }, [user, navigate]);
-
-  const fetchPlaylists = async () => {
+  /* ---------------- FETCH PLAYLISTS ---------------- */
+  const fetchPlaylists = useCallback(async () => {
     try {
       const res = await getPlaylists();
       setPlaylists(res.data);
@@ -30,8 +28,18 @@ const Playlists = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
+  /* ---------------- AUTH GUARD ---------------- */
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    fetchPlaylists();
+  }, [user, navigate, fetchPlaylists]);
+
+  /* ---------------- CREATE PLAYLIST ---------------- */
   const handleCreatePlaylist = async (e) => {
     e.preventDefault();
     if (!newPlaylistName.trim()) return;
@@ -47,10 +55,9 @@ const Playlists = () => {
     }
   };
 
+  /* ---------------- DELETE PLAYLIST ---------------- */
   const handleDeletePlaylist = async (playlistId) => {
-    if (!window.confirm('Are you sure you want to delete this playlist?')) {
-      return;
-    }
+    if (!window.confirm('Are you sure you want to delete this playlist?')) return;
 
     try {
       await deletePlaylist(playlistId);
@@ -61,6 +68,7 @@ const Playlists = () => {
     }
   };
 
+  /* ---------------- UI STATES ---------------- */
   if (loading) {
     return (
       <div className="loading-container">
@@ -69,6 +77,7 @@ const Playlists = () => {
     );
   }
 
+  /* ---------------- JSX ---------------- */
   return (
     <div className="playlists-page">
       <div className="page-header">
@@ -88,7 +97,6 @@ const Playlists = () => {
             placeholder="Playlist name"
             value={newPlaylistName}
             onChange={(e) => setNewPlaylistName(e.target.value)}
-            className="input"
             autoFocus
           />
           <div className="form-actions">
@@ -109,28 +117,32 @@ const Playlists = () => {
 
       {playlists.length > 0 ? (
         <div className="playlists-grid">
-          {playlists.map((playlist) => (
+          {playlists.map(playlist => (
             <div key={playlist._id} className="playlist-card">
-              <Link to={`/playlist/${playlist._id}`} className="playlist-link">
+              <Link
+                to={`/playlist/${playlist._id}`}
+                className="playlist-link"
+              >
                 <div className="playlist-thumbnail">
-                  {playlist.videos && playlist.videos.length > 0 && playlist.videos[0].video ? (
-                    playlist.videos[0].video.thumbnailUrl ? (
-                      <img
-                        src={playlist.videos[0].video.thumbnailUrl}
-                        alt={playlist.name}
-                      />
-                    ) : (
-                      <div className="thumbnail-placeholder">No Thumbnail</div>
-                    )
+                  {playlist.videos?.length > 0 &&
+                  playlist.videos[0]?.video?.thumbnailUrl ? (
+                    <img
+                      src={playlist.videos[0].video.thumbnailUrl}
+                      alt={playlist.name}
+                    />
                   ) : (
-                    <div className="thumbnail-placeholder">Empty Playlist</div>
+                    <div className="thumbnail-placeholder">
+                      {playlist.videos?.length ? 'No Thumbnail' : 'Empty Playlist'}
+                    </div>
                   )}
                 </div>
+
                 <div className="playlist-info">
                   <h3>{playlist.name}</h3>
                   <p>{playlist.videos?.length || 0} videos</p>
                 </div>
               </Link>
+
               <button
                 onClick={() => handleDeletePlaylist(playlist._id)}
                 className="delete-btn"
@@ -152,4 +164,3 @@ const Playlists = () => {
 };
 
 export default Playlists;
-

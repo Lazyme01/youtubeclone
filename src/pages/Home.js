@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getVideos } from '../services/api';
 import VideoCard from '../components/VideoCard';
 import './Home.css';
@@ -7,11 +7,8 @@ const Home = () => {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchVideos();
-  }, []);
-
-  const fetchVideos = async () => {
+  /* ---------------- FETCH VIDEOS ---------------- */
+  const fetchVideos = useCallback(async () => {
     try {
       const res = await getVideos();
       setVideos(res.data);
@@ -20,8 +17,14 @@ const Home = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
+  /* ---------------- EFFECT ---------------- */
+  useEffect(() => {
+    fetchVideos();
+  }, [fetchVideos]);
+
+  /* ---------------- UI STATES ---------------- */
   if (loading) {
     return (
       <div className="loading-container">
@@ -31,11 +34,14 @@ const Home = () => {
     );
   }
 
+  /* ---------------- JSX ---------------- */
   return (
     <div className="home">
       <div className="video-grid">
         {videos.length > 0 ? (
-          videos.map((video) => <VideoCard key={video._id} video={video} />)
+          videos.map(video => (
+            <VideoCard key={video._id} video={video} />
+          ))
         ) : (
           <div className="empty-state">
             <h2>No videos available</h2>
@@ -48,4 +54,3 @@ const Home = () => {
 };
 
 export default Home;
-

@@ -1,6 +1,10 @@
 import axios from 'axios';
+// const dotenv = require("dotenv");
 
-const API_URL = 'http://localhost:4000/api';
+// dotenv.config();
+// const API_URL = 'http://localhost:4000/api';
+const API_URL = process.env.REACT_APP_BASE_URL + '/api';
+console.log(API_URL);
 
 const api = axios.create({
   baseURL: API_URL,

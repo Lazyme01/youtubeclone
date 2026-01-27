@@ -16,23 +16,21 @@ const Channel = () => {
   const [loading, setLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
-  const isOwner =
-    currentUser && (currentUser._id || currentUser.id) === id;
+  const currentUserId = currentUser?._id || currentUser?.id;
+  const isOwner = currentUserId === id;
 
-
+  /* ---------------- FETCH CHANNEL ---------------- */
   const fetchChannel = useCallback(async () => {
     try {
       const res = await getUser(id);
       setChannel(res.data);
 
-      if (currentUser) {
-        const userId = currentUser._id || currentUser.id;
+      if (currentUserId) {
         const subscribers = res.data.subscribers || [];
-
         setIsSubscribed(
           subscribers.some(sub => {
-            const subId = sub._id ? sub._id.toString() : sub.toString();
-            return subId === userId.toString();
+            const subId = sub?._id || sub;
+            return subId?.toString() === currentUserId.toString();
           })
         );
       }
@@ -41,9 +39,9 @@ const Channel = () => {
     } finally {
       setLoading(false);
     }
-  }, [id, currentUser]);
+  }, [id, currentUserId]);
 
-
+  /* ---------------- FETCH VIDEOS ---------------- */
   const fetchVideos = useCallback(async () => {
     try {
       const res = await getUserVideos(id);
@@ -53,12 +51,13 @@ const Channel = () => {
     }
   }, [id]);
 
-
+  /* ---------------- EFFECT ---------------- */
   useEffect(() => {
     fetchChannel();
     fetchVideos();
   }, [fetchChannel, fetchVideos]);
 
+  /* ---------------- SUBSCRIBE ---------------- */
   const handleSubscribe = async () => {
     if (!currentUser) {
       navigate('/login');
@@ -68,13 +67,14 @@ const Channel = () => {
     try {
       const res = await subscribe(id);
       setIsSubscribed(res.data.subscribed);
-      await fetchChannel();
+      fetchChannel(); // refresh subscribers count
     } catch (error) {
       console.error('Error subscribing:', error);
       alert('Error updating subscription. Please try again.');
     }
   };
 
+  /* ---------------- DELETE VIDEO ---------------- */
   const handleDeleteVideo = async (videoId) => {
     if (!window.confirm('Are you sure you want to delete this video?')) return;
 
@@ -87,6 +87,7 @@ const Channel = () => {
     }
   };
 
+  /* ---------------- UI STATES ---------------- */
   if (loading) {
     return (
       <div className="loading-container">
@@ -99,6 +100,7 @@ const Channel = () => {
     return <div className="error-container">Channel not found</div>;
   }
 
+  /* ---------------- JSX ---------------- */
   return (
     <div className="channel">
       <div className="channel-header">
@@ -138,6 +140,10 @@ const Channel = () => {
         </div>
       </div>
 
+      <div className="channel-tabs">
+        <button className="tab active">Videos</button>
+      </div>
+
       <div className="channel-content">
         {videos.length > 0 ? (
           <div className="video-grid">
@@ -159,8 +165,9 @@ const Channel = () => {
         ) : (
           <div className="empty-state">
             <h2>No videos yet</h2>
+            <p>This channel hasn't uploaded any videos.</p>
             {isOwner && (
-              <Link to="/upload" className="btn btn-primary">
+              <Link to="/upload" className="btn btn-primary" style={{ marginTop: '16px' }}>
                 <FiPlus /> Upload Your First Video
               </Link>
             )}
